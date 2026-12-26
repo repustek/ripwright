@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: MakeMKV support
+    url: https://www.makemkv.com/
+    about: Disc read / key / beta issues belong with MakeMKV, not Ripwright.
+  - name: HandBrake support
+    url: https://handbrake.fr/
+    about: Encoder bugs and presets belong with HandBrake.

@@ -1,0 +1,21 @@
+#!/bin/bash
+# AppRun for Ripwright AppImage
+HERE="$(dirname "$(readlink -f "$0")")"
+export TCL_LIBRARY="${HERE}/usr/bin/tcl"
+export TK_LIBRARY="${HERE}/usr/bin/tk"
+# Prefer bundled Tcl/Tk paths PyInstaller may emit
+for d in "${HERE}/usr/bin"/_internal/tcl* "${HERE}/usr/bin"/tcl* ; do
+  [[ -d "$d" ]] && export TCL_LIBRARY="$d" && break
+done
+for d in "${HERE}/usr/bin"/_internal/tk* "${HERE}/usr/bin"/tk* ; do
+  [[ -d "$d" ]] && export TK_LIBRARY="$d" && break
+done
+export PATH="${HERE}/usr/bin:${PATH}"
+# Bundled engine lives under PyInstaller _internal/
+if [[ -f "${HERE}/usr/bin/_internal/engine/ripwright-engine.sh" ]]; then
+  export RIPWRIGHT_ENGINE_DIR="${HERE}/usr/bin/_internal/engine"
+elif [[ -f "${HERE}/usr/bin/engine/ripwright-engine.sh" ]]; then
+  export RIPWRIGHT_ENGINE_DIR="${HERE}/usr/bin/engine"
+fi
+# Engine and flatpak/rsync stay on the HOST — do not override PATH entirely
+exec "${HERE}/usr/bin/Ripwright" "$@"

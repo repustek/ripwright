@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ripwright
+Comment=Disc rip → encode → deliver
+Exec=Ripwright
+Icon=ripwright
+Categories=AudioVideo;Video;
+Terminal=false
+StartupNotify=true

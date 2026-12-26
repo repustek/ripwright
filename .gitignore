@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+*.AppImage
+.DS_Store
+*.log
+.idea/
+.vscode/
+*.egg-info/
+.cache/
+*.AppDir/
+squashfs-root/

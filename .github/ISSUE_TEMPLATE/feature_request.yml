@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest an improvement for Ripwright
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the user problem first. Ripwright stays a Linux workflow shell around host MakeMKV + HandBrake for now.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do that is hard or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How should Ripwright behave instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - GUI / readiness
+        - Title selection / classify
+        - Rip / encode / save
+        - Install Missing / distro support
+        - AppImage / packaging
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This does not require bundling MakeMKV or HandBrake inside Ripwright
+          required: true
+        - label: This is aimed at lawful personal use (not unauthorized distribution tooling)
+          required: true

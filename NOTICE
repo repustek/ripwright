@@ -1,0 +1,14 @@
+Ripwright
+Copyright (c) 2026 Jason Haines
+Licensed under the MIT License (see LICENSE).
+
+Third-party tools (not shipped in the Ripwright AppImage; install separately):
+
+- MakeMKV — proprietary; https://www.makemkv.com/
+  Subject to the MakeMKV EULA. Ripwright does not redistribute MakeMKV.
+- HandBrake — GNU GPL v2; https://handbrake.fr/
+  Ripwright invokes HandBrakeCLI as a separate host/Flatpak process.
+- Flatpak / Flathub — https://flatpak.org/ · https://flathub.org/
+- rsync, ffmpeg/ffprobe, mediainfo — system packages; their own licenses apply.
+
+Ripwright is not affiliated with MakeMKV, HandBrake, Flatpak, or Flathub.

@@ -1,0 +1,61 @@
+name: Bug report
+description: Something broke in Ripwright
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please fill what you can — distro + version help a lot.
+        **Security issues:** do not use this form — see SECURITY.md (private advisory).
+  - type: input
+    id: version
+    attributes:
+      label: Ripwright version
+      description: From About, or the VERSION file / AppImage name
+      placeholder: "0.1.45"
+    validations:
+      required: true
+  - type: dropdown
+    id: run_mode
+    attributes:
+      label: How did you run it?
+      options:
+        - AppImage
+        - ./run.sh (source)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Linux distro
+      placeholder: "Linux Mint 22 / Nobara / Arch / …"
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: Expected vs actual. Paste short log lines if useful (no personal paths/keys).
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checks
+      options:
+        - label: I am not asking for a MakeMKV license key or DRM bypass help
+          required: true
+        - label: Host MakeMKV / HandBrake Flatpaks are installed (if this is a rip/encode bug)
+          required: false
