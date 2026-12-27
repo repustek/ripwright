@@ -6,6 +6,8 @@ AppImage frontend + host tools (MakeMKV, HandBrake Flatpaks).
 **License:** MIT (see `LICENSE`) · **Version:** see `VERSION`  
 **Status:** Linux AppImage — download from [Releases](https://github.com/repustek/ripwright/releases). Source build: `./run.sh`.
 
+![Ripwright main window](docs/screenshots/main-window.png)
+
 ## Quick start
 
 ```bash
