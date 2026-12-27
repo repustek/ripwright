@@ -1,7 +1,7 @@
 # Ripwright
 
 Standalone Linux desktop helper for disc rip → encode → deliver.
-AppImage frontend + host tools (MakeMKV, HandBrake Flatpaks).
+AppImage frontend that uses your host MakeMKV and HandBrake Flatpaks.
 
 **License:** MIT (see `LICENSE`) · **Version:** see `VERSION`  
 **Status:** Linux AppImage — download from [Releases](https://github.com/repustek/ripwright/releases). Source build: `./run.sh`.
