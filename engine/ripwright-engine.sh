@@ -1535,6 +1535,7 @@ rip_show() {
 
     local i raw out rip_rc=0
     local -a pending_raws=()
+    local -a failed_titles=()
     for i in "${!queue_id[@]}"; do
         name=${queue_name[$i]}
         dest="$dest_root/$name"
@@ -1564,15 +1565,17 @@ rip_show() {
         mkdir -p "$ep_dir"
         raw="$TEMP_DIR/${name%.mp4}.mkv"
         if ! raw=$(rip_one_title "$ep_dir" "${queue_id[$i]}" "$raw"); then
-            echo "❌ Rip failed for title ${queue_id[$i]}. Stopping further rips; encode worker will finish what was already queued."
+            echo "❌ Rip failed for title ${queue_id[$i]} ($name). Skipping; continuing with next episode."
+            failed_titles+=("title ${queue_id[$i]} · ${name} · rip")
             rip_rc=1
-            break
+            continue
         fi
         echo "✅ Rip completed: $raw"
         if ! verify_rip_matches_expected "$raw" "${queue_dur[$i]}"; then
-            echo "❌ Rip duration mismatch for title ${queue_id[$i]}. Raw kept at $raw. Stopping further rips."
+            echo "❌ Rip duration mismatch for title ${queue_id[$i]} ($name). Raw kept at $raw. Skipping; continuing with next episode."
+            failed_titles+=("title ${queue_id[$i]} · ${name} · verify")
             rip_rc=1
-            break
+            continue
         fi
         out="$COMPLETED_DIR/$name"
         pending_raws+=("$raw")
@@ -1604,6 +1607,14 @@ rip_show() {
             [[ -f "$f" ]] && echo "   still present: $f"
         done
         worker_rc=1
+    fi
+
+    if ((${#failed_titles[@]} > 0)); then
+        echo "Failed titles this disc:"
+        local ft
+        for ft in "${failed_titles[@]}"; do
+            echo "  · $ft"
+        done
     fi
 
     if ((rip_rc != 0 || worker_rc != 0)); then
