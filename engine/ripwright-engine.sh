@@ -12,7 +12,8 @@
 #
 # A disc with a group of similar-length titles is a show. Menus fall outside
 # that group. A play-all that is about as long as every episode added together
-# is skipped. A title about twice as long is kept and called out as a possible
+# is skipped (sum-wins: ≈sum of the cluster beats the old "double" keep). A
+# title about twice the median that is NOT ≈sum may still be kept as a possible
 # double episode. The script prints the names it will write and waits, unless
 # --yes is passed. New files go under the TV folder, e.g.:
 #   $RIPWRIGHT_TV_DIR/Show Name/Season 01/Show Name - S01E01.mp4
@@ -353,7 +354,7 @@ classify_titles() {
     fi
 
     # BD playlist obfuscation: dozens of near-identical feature-length titles
-    # (e.g. ENDERS_GAME n=193 ~1:54) look like a season — force movie.
+    # (e.g. n≈200 at ~2h) look like a season — force movie.
     if ((is_show == 1 && best_count >= OBFUSCATION_MIN_COUNT && median >= MIN_LENGTH_SECONDS)); then
         is_show=0
         reason="obfuscation: cluster of ${best_count} feature-length median $(fmt_duration "$median") → movie"
@@ -415,9 +416,12 @@ fmt_duration() {
 
 # Forced --show plan from "id seconds" lines on stdin (already over menu floor).
 # Cluster similar episode lengths first, then skip play-all / season-composite
-# titles (duration ≫ cluster median and ≈ sum of the cluster, or ≥ 4× median).
-# Keep doubles (~1.6–2.4× median) and near specials (≤ ~3.5× and under play-all
-# sum). No usable cluster → keep every title ≥ EPISODE_MIN (finale discs), except
+# titles. Sum-wins-over-double (0.1.47): if a non-cluster title is ≈ sum of the
+# cluster (±20%), skip as play-all BEFORE the double keep — on 2-ep discs the
+# play-all is ~2× median / ~sum, which used to land in the double band and get
+# kept. Softened play-all floor is ≥ 2× median (was strict >). Keep doubles only
+# when ~1.6–2.4× median and NOT ≈sum. Near specials ≤ ~3.5× and under play-all
+# sum. No usable cluster → keep every title ≥ EPISODE_MIN (finale discs), except
 # a lone ≥60m title with no companions (ambiguous movie) which refuses.
 plan_show_forced() {
     local -a ids=() durs=()
@@ -512,15 +516,24 @@ plan_show_forced() {
                 ep_flags+=("")
                 continue
             fi
-            # Double episode band (same window as auto-classify).
+            # Sum-wins-over-double: ≈sum of the episode cluster is a play-all /
+            # season composite (2-ep discs: play-all ≈ 2× median ≈ sum, which used
+            # to match the double band first and get kept).
+            if ((sum > 0 && dur * 100 >= sum * 80 && dur * 100 <= sum * 120)); then
+                skip_ids+=("$id")
+                skip_durs+=("$dur")
+                skip_reasons+=("play-all/composite")
+                continue
+            fi
+            # Double episode band (same window as auto-classify) — only when not ≈sum.
             if ((median > 0 && dur * 100 >= median * 160 && dur * 100 <= median * 240)); then
                 ep_ids+=("$id")
                 ep_flags+=("double")
                 continue
             fi
-            # Play-all / season composite: much longer than one ep and ~sum of the set,
+            # Play-all / season composite: ≥ 2× median and ~sum of the set,
             # or absurdly longer than the median alone (≥4×).
-            if ((median > 0 && dur > median * 2 && sum > 0 && dur * 100 >= sum * 80)); then
+            if ((median > 0 && dur * 100 >= median * 200 && sum > 0 && dur * 100 >= sum * 80)); then
                 skip_ids+=("$id")
                 skip_durs+=("$dur")
                 skip_reasons+=("play-all/composite")
