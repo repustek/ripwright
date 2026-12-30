@@ -8,6 +8,7 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 
+from .assets_util import asset_path
 from .engine_runner import EngineRunner
 from .folder_picker import pick_directory
 from .hostenv import host_env
@@ -49,6 +50,7 @@ class RipwrightApp(ctk.CTk):
         self.minsize(900, 560)
         # Hide until first layout + readiness paint — avoids a broken flash
         self.withdraw()
+        self._apply_window_icon()
 
         self.settings = load_settings()
         self.progress = ProgressModel()
@@ -79,6 +81,19 @@ class RipwrightApp(ctk.CTk):
         self.lift()
         self.after(15_000, self._poll_readiness)
         self._tick_spinner()
+
+    def _apply_window_icon(self) -> None:
+        """Taskbar / titlebar icon from assets/icon.png (AppImage + source)."""
+        path = asset_path("icon.png")
+        if path is None:
+            return
+        try:
+            # Tk 8.6+ PhotoImage reads PNG on typical Linux builds.
+            icon = tk.PhotoImage(file=str(path))
+            self.iconphoto(True, icon)
+            self._window_icon = icon  # keep reference
+        except tk.TclError:
+            return
 
     def _section_shell(self, row: int, title: str) -> ctk.CTkFrame:
         """Section header + soft divider; returns body frame for content."""
