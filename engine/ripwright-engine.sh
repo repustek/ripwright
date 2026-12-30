@@ -416,13 +416,15 @@ fmt_duration() {
 
 # Forced --show plan from "id seconds" lines on stdin (already over menu floor).
 # Cluster similar episode lengths first, then skip play-all / season-composite
-# titles. Sum-wins-over-double (0.1.47): if a non-cluster title is ≈ sum of the
-# cluster (±20%), skip as play-all BEFORE the double keep — on 2-ep discs the
-# play-all is ~2× median / ~sum, which used to land in the double band and get
-# kept. Softened play-all floor is ≥ 2× median (was strict >). Keep doubles only
-# when ~1.6–2.4× median and NOT ≈sum. Near specials ≤ ~3.5× and under play-all
-# sum. No usable cluster → keep every title ≥ EPISODE_MIN (finale discs), except
-# a lone ≥60m title with no companions (ambiguous movie) which refuses.
+# titles. Prefer episode-shaped cluster medians (≈15–75m) over short
+# featurette groups with a higher count. Sum-wins-over-double: if a non-cluster
+# title is ≈ sum of the cluster (±20%), skip as play-all BEFORE the double keep
+# — on 2-ep discs the play-all is ~2× median / ~sum, which used to land in the
+# double band and get kept. Softened play-all floor is ≥ 2× median (was strict
+# >). Keep doubles only when ~1.6–2.4× median and NOT ≈sum. Near specials ≤ ~3.5×
+# and under play-all sum. No usable cluster → keep every title ≥ EPISODE_MIN
+# (finale discs), except a lone ≥60m title with no companions (ambiguous movie)
+# which refuses.
 plan_show_forced() {
     local -a ids=() durs=()
     local id dur
@@ -455,21 +457,38 @@ plan_show_forced() {
         return 0
     fi
 
-    # Best same-length cluster among episode-floor candidates (same ratio as auto).
-    local best_count=0 best_seed=-1 i j seed_dur ratio_num
+    # Best same-length cluster among episode-floor candidates.
+    # Prefer episode-shaped medians (≈15–75m) over short featurette clusters
+    # even when the short group has a higher count — otherwise extras win and
+    # real episodes get skipped as play-all/composite.
+    local best_count=0 best_seed=-1 best_median=0 best_episode_shaped=0 i j seed_dur ratio_num
     for i in "${!cand_ids[@]}"; do
         seed_dur=${cand_durs[$i]}
         ((seed_dur > 0)) || continue
         local count=0
+        local -a seed_match_durs=()
         for j in "${!cand_ids[@]}"; do
             ratio_num=$((cand_durs[j] * 100 / seed_dur))
             if ((ratio_num >= 10000 / CLUSTER_RATIO && ratio_num <= CLUSTER_RATIO)); then
                 count=$((count + 1))
+                seed_match_durs+=("${cand_durs[$j]}")
             fi
         done
-        if ((count > best_count)); then
+        ((count >= 2)) || continue
+        local -a seed_sorted=()
+        mapfile -t seed_sorted < <(printf '%s\n' "${seed_match_durs[@]}" | sort -n)
+        local seed_median=${seed_sorted[$((${#seed_sorted[@]} / 2))]}
+        local episode_shaped=0
+        if ((seed_median >= SHORT_CLUSTER_MAX_SECONDS && seed_median < SHOW_PAIR_MAX_SECONDS)); then
+            episode_shaped=1
+        fi
+        if ((episode_shaped > best_episode_shaped)) \
+            || ((episode_shaped == best_episode_shaped && count > best_count)) \
+            || ((episode_shaped == best_episode_shaped && count == best_count && seed_median > best_median)); then
             best_count=$count
             best_seed=$i
+            best_median=$seed_median
+            best_episode_shaped=$episode_shaped
         fi
     done
 
