@@ -43,5 +43,13 @@ mkdir -p dist
 
 OUT="$ROOT/dist/Ripwright-${VER}-x86_64.AppImage"
 test -f "$OUT"
+# Public checksum: basename only — never lab paths (/mnt/…, /home/…)
+SUM="$ROOT/dist/Ripwright-${VER}-x86_64.AppImage.sha256"
+(
+  cd "$ROOT/dist"
+  sha256sum "Ripwright-${VER}-x86_64.AppImage" > "Ripwright-${VER}-x86_64.AppImage.sha256"
+)
 echo "==> Host result: $OUT"
-ls -lh "$OUT"
+ls -lh "$OUT" "$SUM"
+echo "==> sha256 (public-safe basename form):"
+cat "$SUM"
